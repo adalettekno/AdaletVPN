@@ -195,7 +195,6 @@ class VaultCoordinator:
         try:
             await self.view.vault.save(identifier, record)
             write_remember(True, bool(record.pin))
-            self.view.vault_message.set_text("Kaydedildi.")
         except VaultError as error:
             self.view.vault_message.set_text(str(error), error=True)
         except OSError:
