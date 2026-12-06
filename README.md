@@ -2,6 +2,10 @@
 
 AdaletVPN, Linux üzerinde e-imza ile UYAP VPN bağlantısı kurmanızı sağlar.
 
+| Bağlı değil | Bağlı |
+| --- | --- |
+| ![AdaletVPN bağlantı öncesinde](docs/images/adaletvpn-bagli-degil.png) | ![AdaletVPN bağlantı kurulduğunda](docs/images/adaletvpn-bagli.png) |
+
 Geliştirici: Adalet Tekno
 
 Site: https://www.adalettekno.com/
