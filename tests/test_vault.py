@@ -54,6 +54,7 @@ class VaultTests(unittest.IsolatedAsyncioTestCase):
         await w.vault_actions.connect_and_remember(Credentials('ab1','p','s'),'card',record)
         await self.finish(w)
         w.vault.save.assert_awaited_once();self.assertEqual(record.password,'')
+        w.vault_message.clear.assert_called_once_with('remember', 'pin')
 
     async def test_network_error_preserves_record_and_does_not_retry(self):
         w=self.window();w.controller.connect.side_effect=ConnectionError('network')
@@ -127,6 +128,21 @@ class VaultTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(VaultError) as caught:await CredentialVault().load('pkcs11:serial=A')
         self.assertEqual(caught.exception.code,'locked')
 
+    async def test_write_timeout_is_bounded(self):
+        process = SimpleNamespace(returncode=0, communicate=AsyncMock(return_value=(b'{"result":true}', None)))
+        async def wait(awaitable, timeout):
+            self.assertEqual(timeout, 15)
+            return await awaitable
+        with patch('asyncio.create_subprocess_exec', AsyncMock(return_value=process)), patch('asyncio.wait_for', side_effect=wait):
+            await CredentialVault().save('pkcs11:serial=A', Credentials('ab1', '', 's'))
+
+    async def test_cancelled_prompt_status_preserved(self):
+        process = SimpleNamespace(returncode=1, communicate=AsyncMock(return_value=(b'{"error":"cancelled"}', None)))
+        with patch('asyncio.create_subprocess_exec', AsyncMock(return_value=process)):
+            with self.assertRaises(VaultError) as caught:
+                await CredentialVault().delete()
+        self.assertEqual(caught.exception.code, 'cancelled')
+
     async def test_clear_pin_preserves_username_and_password(self):
         vault=CredentialVault();record=Credentials('ab1','p','s')
         vault.load=AsyncMock(return_value=record)
@@ -149,3 +165,32 @@ class PreferenceTests(unittest.TestCase):
                 self.assertEqual(json.loads(path.read_text()),{'remember':True,'remember_pin':True})
                 self.assertEqual(path.stat().st_mode & 0o777,0o600)
                 write_remember(False);self.assertFalse(read_remember(pin=True))
+
+
+class CollectionTests(unittest.TestCase):
+    def check_collection(self, path, locked=False):
+        from adaletvpn.vault_worker import ready_collection
+        bus = Mock()
+        bus.call_sync.side_effect = [Mock(unpack=lambda: (':1.18',)),
+                                     Mock(unpack=lambda: (path,)),
+                                     Mock(unpack=lambda: (locked,))]
+        gio = SimpleNamespace(bus_get_sync=lambda *_: bus, BusType=SimpleNamespace(SESSION=1),
+                              DBusCallFlags=SimpleNamespace(NO_AUTO_START=1))
+        glib = SimpleNamespace(Variant=lambda *args: args, VariantType=SimpleNamespace(new=lambda x:x), Error=OSError)
+        with patch.dict('sys.modules', {'gi.repository': SimpleNamespace(Gio=gio, GLib=glib)}):
+            return ready_collection()
+
+    def test_missing_or_session_collection_rejected(self):
+        from adaletvpn.vault_worker import StoreError
+        for path in ('/', '/org/freedesktop/secrets/collection/session'):
+            with self.assertRaisesRegex(StoreError, 'no_collection'):
+                self.check_collection(path)
+
+    def test_locked_collection_rejected(self):
+        from adaletvpn.vault_worker import StoreError
+        with self.assertRaisesRegex(StoreError, 'locked'):
+            self.check_collection('/org/freedesktop/secrets/collection/login', True)
+
+    def test_unlocked_collection_accepted(self):
+        path = '/org/freedesktop/secrets/collection/login'
+        self.assertEqual(self.check_collection(path), path)

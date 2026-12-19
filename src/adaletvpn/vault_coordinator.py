@@ -160,6 +160,7 @@ class VaultCoordinator:
                     )
                 ):
                     return
+                self.view.vault_message.clear()
                 self.view.username.set_text(record.username)
                 self.view.pin.set_text(record.pin if self.view.remember_pin.get_active() else "")
                 self.view.password.set_text(record.password)
@@ -195,6 +196,7 @@ class VaultCoordinator:
         try:
             await self.view.vault.save(identifier, record)
             write_remember(True, bool(record.pin))
+            self.view.vault_message.clear("remember", "pin")
         except VaultError as error:
             self.view.vault_message.set_text(str(error), error=True)
         except OSError:

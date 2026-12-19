@@ -41,6 +41,15 @@ class VaultFeedback:
             popup.popdown()
             popup.unparent()
 
+    def clear(self, *targets):
+        self.text = ""
+        self.dismiss()
+        for target in targets or (self.target,):
+            if target in self.controls:
+                _, warning = self.controls[target]
+                warning.set_visible(False)
+                warning.set_popover(None)
+
     def set_text(self, text, *, error=False):
         self.text = text
         self.dismiss()

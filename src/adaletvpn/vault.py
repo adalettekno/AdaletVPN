@@ -7,13 +7,19 @@ from adaletvpn.auth import credential_problem
 from adaletvpn.core import Credentials, ConnectionError
 
 
+VAULT_READ_TIMEOUT = 15
+VAULT_WRITE_TIMEOUT = 15
+
+
 class VaultError(ConnectionError):
     def __init__(self, code='failed'):
         self.code = code
         super().__init__({
+            'no_collection': 'Kalıcı şifre kasası bulunamadı. Masaüstünüzün şifre kasasını yapılandırın; bilgilerinizi elle girerek bağlanabilirsiniz.',
             'locked': 'Kasa kilitli. Masaüstünüzün şifre kasasını açın; bu sırada bilgilerinizi elle girerek bağlanabilirsiniz.',
             'unavailable': 'Şifre kasası kullanılamıyor. Uyumlu kasa hizmetini kontrol edin; bilgilerinizi elle girerek bağlanabilirsiniz.',
             'timeout': 'Kasa yanıt vermedi; işlem durduruldu. Kayıt veya silme işleminin tamamlandığı doğrulanamadı.',
+            'cancelled': 'Kasa onayı iptal edildi. Bilgilerinizi elle girerek devam edebilirsiniz.',
             'failed': 'Kasa işlemi tamamlanamadı. Kayıt veya silme işleminin tamamlandığı doğrulanamadı.',
         }.get(code, 'Kasa işlemi tamamlanamadı.'))
 
@@ -50,12 +56,13 @@ class CredentialVault:
         except OSError:
             raise VaultError() from None
         try:
-            output, _ = await asyncio.wait_for(process.communicate(json.dumps(payload).encode()), 30)
+            output, _ = await asyncio.wait_for(process.communicate(json.dumps(payload).encode()),
+                VAULT_READ_TIMEOUT if operation == 'load' else VAULT_WRITE_TIMEOUT)
             if len(output) > 16384:
                 raise VaultError()
             value = json.loads(output)
             if isinstance(value, dict) and set(value) == {'error'}:
-                raise VaultError(value['error'] if value['error'] in ('locked','unavailable','failed') else 'failed')
+                raise VaultError(value['error'] if value['error'] in ('locked','unavailable','no_collection','cancelled','failed') else 'failed')
             if process.returncode or not isinstance(value, dict) or set(value) != {'result'}:
                 raise VaultError()
             return value['result']
@@ -66,7 +73,10 @@ class CredentialVault:
         finally:
             payload.clear()
             if process.returncode is None:
-                process.kill()
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
                 await process.wait()
 
     async def load(self, identifier):
