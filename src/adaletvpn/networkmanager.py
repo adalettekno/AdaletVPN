@@ -11,7 +11,7 @@ from adaletvpn.core import ConnectionError
 from adaletvpn.auth import NativeAuthenticator, credential_problem
 from adaletvpn.errors import CodedError, is_exact_uuid, worker_environment
 from adaletvpn.session import validate_session
-from adaletvpn.preflight import VPNProfile, validate_certificate
+from adaletvpn.preflight import VPNProfile, check_gateway_access, validate_certificate
 from adaletvpn.tun_cleanup import interface_name, cleanup_owned_tun
 from adaletvpn.tunnel_service import LEGACY_SERVICE, ISOLATED_SERVICE, OWNED_SERVICES, isolated_service_installed
 
@@ -73,6 +73,11 @@ class NetworkManagerVPN:
         self.settings = None
         self.owned_uuid = None
         self.creation_uncertain = False
+
+    async def check_server(self):
+        if not LIVE_ENABLED:
+            raise ConnectionError("Gerçek bağlantı denemesi henüz etkinleştirilmedi.")
+        await check_gateway_access(VPNProfile())
 
     async def authenticate(self, certificate, credentials):
         self.settings = None

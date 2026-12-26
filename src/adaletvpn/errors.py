@@ -26,6 +26,7 @@ def is_exact_uuid(value):
 
 
 MESSAGES = {
+    "server_unreachable": "UYAP VPN sunucusuna erişilemiyor. İnternet bağlantınızı kontrol ediniz. UYAP sistemlerinde geçici kesinti veya bakım çalışması olabilir.",
     "tunnel_service_missing": "AdaletVPN tünel yardımcısı kurulu değil veya dosya izinleri uygun değil. PIN gönderilmedi.",
     "auth_worker_crashed_library_load": "Kimlik doğrulama süreci kütüphaneyi yükleme aşamasında çöktü. Tekrar PIN denemeden bu mesajı paylaşın.",
     "auth_worker_crashed_ssl_init": "Kimlik doğrulama süreci kart sürücüsünü başlatma aşamasında çöktü. Tekrar PIN denemeden bu mesajı paylaşın.",

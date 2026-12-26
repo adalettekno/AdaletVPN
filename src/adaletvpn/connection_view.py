@@ -33,6 +33,7 @@ class ConnectionView:
         editable = not busy and not closing and controller.can_start
         progress = busy or state in (
             State.SCANNING,
+            State.CHECKING_SERVER,
             State.AUTHENTICATING,
             State.CONNECTING,
             State.DISCONNECTING,

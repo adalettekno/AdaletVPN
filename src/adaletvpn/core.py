@@ -8,6 +8,7 @@ from typing import Protocol, Sequence
 class State(Enum):
     DISCONNECTED = "Bağlı değil"
     SCANNING = "Sertifikalar taranıyor"
+    CHECKING_SERVER = "Sunucu kontrol ediliyor"
     AUTHENTICATING = "Kimlik doğrulanıyor"
     CONNECTING = "Bağlanıyor"
     CONNECTED = "Bağlı"
@@ -238,8 +239,13 @@ class Controller:
             self._busy = acquired = True
             self.error = None
             self.error_code = None
-            self.state = State.AUTHENTICATING
             try:
+                # Only live clients need a network preflight. Run it before
+                # certificate re-scanning or handing credentials to the client.
+                check_server = getattr(self.client, "check_server", None)
+                if check_server is not None:
+                    self.state = State.CHECKING_SERVER
+                    await check_server()
                 await asyncio.wait_for(self._establish(credentials), self.timeout)
                 self.state = State.CONNECTED
             except asyncio.CancelledError:
@@ -262,12 +268,14 @@ class Controller:
                 self._busy = False
 
     async def _establish(self, credentials: Credentials) -> None:
+        self.state = State.SCANNING
         available = await self.provider.list_certificates()
         matches = [item for item in available if item.identifier == self.selected_id]
         if len(matches) != 1:
             self.selected_id = None
             raise ConnectionError("Seçilen sertifika artık kullanılamıyor.")
         self._needs_cleanup = True
+        self.state = State.AUTHENTICATING
         await self.client.authenticate(matches[0], credentials)
         credentials.clear()
         self.state = State.CONNECTING

@@ -1,11 +1,16 @@
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
+import asyncio
 import shutil
 from ctypes.util import find_library
 
 from adaletvpn.core import Certificate, ConnectionError
+from adaletvpn.errors import CodedError
 from adaletvpn.pkcs11 import parse_certificates
+
+
+SERVER_CHECK_TIMEOUT = 5
 
 
 @dataclass(frozen=True)
@@ -24,6 +29,23 @@ class VPNProfile:
                 or address.query or address.fragment or address.path not in ("", "/")
                 or self.protocol != "anyconnect"):
             raise ConnectionError("Yalnızca doğrulanmış UYAP HTTPS profili kullanılabilir.")
+
+
+async def check_gateway_access(profile: VPNProfile, timeout: float = SERVER_CHECK_TIMEOUT) -> None:
+    """Check TCP reachability only, without initiating TLS or sending credentials."""
+    profile.validate()
+    address = urlsplit(profile.gateway)
+
+    async def probe():
+        _, writer = await asyncio.open_connection(
+            address.hostname, address.port or 443, happy_eyeballs_delay=0.25)
+        writer.close()
+
+    try:
+        # One deadline covers DNS resolution and all TCP connection attempts.
+        await asyncio.wait_for(probe(), timeout)
+    except (OSError, asyncio.TimeoutError):
+        raise CodedError("server_unreachable") from None
 
 
 def validate_certificate(item: Certificate):

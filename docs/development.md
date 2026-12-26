@@ -27,4 +27,8 @@ Ruff kuralları `pyproject.toml` içindedir. Biçim kontrolü yeni ayrılmış b
 
 # Tanılama
 
+Canlı bağlantı isteğinde önce `vpn.uyap.gov.tr:443` için DNS çözümlemesini de kapsayan beş saniyelik TCP erişim kontrolü yapılır. Bu aşama PIN, parola veya sertifika göndermez; başarılı olması TLS doğrulamasının ya da UYAP kimlik doğrulama hizmetinin çalıştığının garantisi değildir. Erişim sağlanamazsa sertifika yeniden taranmadan ve kimlik doğrulama yardımcısı başlatılmadan kullanıcıya `server_unreachable` hatası gösterilir.
+
+Kimlik doğrulama yardımcısının mevcut 90 saniyelik süresi ve arayüzün bağlantı işlemi için kullandığı 150 saniyelik süre, TCP kontrolünden ayrı tutulur. `asyncio.wait_for` zaman aşımından sonra iptal edilen işlemin tamamlanmasını beklediğinden, çalışan yardımcı süreçlerin kapatılması ve NetworkManager temizliği bu süreleri aşabilir. Temizlik tamamlanmadan yeniden bağlantıya izin verilmemesi güvenlik açısından önemlidir.
+
 Beklenmeyen arayüz, görev ve olay döngüsü hataları Python `adaletvpn` günlükleyicisine yazılır. Yalnızca tanımlı işlem aşaması, sabit hata kodu ve kaynak dosyası/satır konumları kaydedilir. İstisna mesajı, kaynak satırı, yerel değişkenler, sicil, PIN, parola ve oturum çerezi kaydedilmez. Destek için terminalden başlatılan uygulamanın standart hata çıktısı kullanılabilir. Günlükler gerçek VPN doğrulamasının yerine geçmez.
