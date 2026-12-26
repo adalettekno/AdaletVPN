@@ -4,9 +4,20 @@ from unittest.mock import Mock
 
 from adaletvpn.ui import MainWindow, show_message
 from adaletvpn.errors import MESSAGES
+from adaletvpn.connection_view import status_label_text
+from adaletvpn.core import State
 
 
 class ConnectionFeedbackTests(unittest.TestCase):
+    def test_every_status_keeps_its_text_with_at_most_two_lines(self):
+        for message in [state.value for state in State] + ["9999 sertifika listelendi"]:
+            with self.subTest(message=message):
+                formatted = status_label_text(message)
+                self.assertLessEqual(len(formatted.splitlines()), 2)
+                self.assertEqual(formatted.replace("\n", " "), message)
+        self.assertEqual(status_label_text(State.SCANNING.value), "Sertifikalar\ntaranıyor")
+        self.assertEqual(status_label_text(State.CHECKING_SERVER.value), "Sunucu kontrol\nediliyor")
+
     def test_same_error_opens_once_and_remains_reopenable(self):
         window = SimpleNamespace(status_display=Mock(), connection_error_panel=Mock(),
                                  last_connection_message="")

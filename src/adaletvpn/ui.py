@@ -13,7 +13,7 @@ except (ImportError, ValueError):
     GdkX11 = None
 
 from adaletvpn.core import CertificateValidity, ConnectionError, Controller, Credentials, State
-from adaletvpn.connection_view import ConnectionView
+from adaletvpn.connection_view import ConnectionView, status_label_text
 from adaletvpn import async_bridge
 from adaletvpn.diagnostics import Stage, report_failure
 from adaletvpn.demo import DemoCertificates, DemoVPN
@@ -22,7 +22,6 @@ from adaletvpn.pkcs11 import DisabledVPN
 from adaletvpn.errors import MESSAGES
 from adaletvpn.vault import CredentialVault
 from adaletvpn.vault_coordinator import VaultCoordinator, VaultOperation
-from adaletvpn.fonts import load_fonts
 from adaletvpn.certificate_list import certificate_labels
 from adaletvpn.certificate_details import show_certificate_info
 from adaletvpn.layout import build, power_button
@@ -54,7 +53,6 @@ def show_message(label, text):
 
 class MainWindow(Gtk.ApplicationWindow):
     def __init__(self, app, provider=None, client=None):
-        load_fonts()
         super().__init__(application=app, title="AdaletVPN" if client else "AdaletVPN — Sertifikalar" if provider else "AdaletVPN — Deneme")
         icon_root = Path(__file__).resolve().parents[2] / "data/app-icons"
 
@@ -381,15 +379,12 @@ class MainWindow(Gtk.ApplicationWindow):
             credentials_valid=credentials_valid)
         idle = view.editable
         status = view.status_message
-        set_label(self.status, status)
+        set_label(self.status, status_label_text(status))
         self.status.set_css_classes(["caption", "connection-status", view.tone])
-        self.status.set_wrap(self.controller.state not in (
-            State.CONNECTED, State.DISCONNECTED, State.CONNECTING))
         self.status.set_tooltip_text("VPN bağlantı durumu: " + status)
-        self.status.get_parent().get_parent().set_css_classes(["vpn-badge", view.badge])
+        self.status_badge.set_css_classes(["vpn-badge", view.badge])
         self.status_spinner.set_spinning(view.in_progress)
-        self.status_spinner.set_visible(view.in_progress)
-        self.status_indicator.set_visible(not view.in_progress)
+        self.status_symbol.set_visible_child_name("spinner" if view.in_progress else "dot")
         set_label(self.status_indicator, "●")
         self.status_indicator.set_css_classes(["connection-status", view.tone])
         self.connection_actions.set_visible_child_name("stop" if view.show_stop else "connect")

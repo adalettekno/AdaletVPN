@@ -13,7 +13,7 @@ class CleanupUITests(unittest.IsolatedAsyncioTestCase):
         window = SimpleNamespace(controller=controller, task=None, closing=False,
                                  cancelling=False, read_only=False, managed_connection=True,
                                  credentials=None, start=Mock(), vault_task=None)
-        for name in ("status", "status_indicator", "status_spinner", "connection_actions", "details", "username", "pin", "password", "certificates",
+        for name in ("status", "status_indicator", "status_spinner", "status_symbol", "status_badge", "connection_actions", "details", "username", "pin", "password", "certificates",
                      "scan_button", "connect_button", "stop_button", "remember", "remember_pin", "certificate_info", "forget_button", "message"):
             setattr(window, name, Mock())
         controller.certificates = (certificate(),)

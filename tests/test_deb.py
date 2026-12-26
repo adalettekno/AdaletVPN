@@ -61,15 +61,15 @@ class DebianPackageTests(unittest.TestCase):
             depends = subprocess.check_output(
                 ['dpkg-deb', '-f', str(package), 'Depends'], text=True)
             self.assertIn('python3-pil', [part.strip() for part in depends.split(',')])
+            self.assertNotIn('libfontconfig1', [part.strip() for part in depends.split(',')])
             self.assertEqual(metadata.find('releases/release').get('version'), __version__)
             self.assertEqual(metadata.findtext('developer/name'), 'Adalet Tekno')
             self.assertEqual(metadata.findtext('description/p'),
                              'AdaletVPN, Linux üzerinde e-imza ile UYAP VPN bağlantısı kurmanızı sağlar.')
             self.assertEqual(metadata.findtext('launchable'), 'com.adalettekno.AdaletVPN.desktop')
             self.assertTrue((stage / 'usr/share/applications' / metadata.findtext('launchable')).is_file())
-            for name in ('adaletvpn-text.ttf',):
-                self.assertEqual((app / 'data/fonts' / name).read_bytes(),
-                                 (root / 'data/fonts' / name).read_bytes())
+            self.assertFalse((app / 'data/fonts').exists())
+            self.assertFalse((app / 'src/adaletvpn/fonts.py').exists())
             launcher = (stage / 'usr/bin/adaletvpn').read_text().replace(
                 '/usr/lib/adaletvpn', str(app))
             launcher = launcher.replace('raise SystemExit(main())',

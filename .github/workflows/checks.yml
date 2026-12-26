@@ -13,7 +13,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-venv python3-gi python3-gi-cairo python3-pil gir1.2-gtk-4.0 libfontconfig1 libsecret-1-0 libopenconnect5 libgnutls30t64 gcc dpkg-dev xvfb xauth dbus-x11
+          sudo apt-get install -y python3-venv python3-gi python3-gi-cairo python3-pil gir1.2-gtk-4.0 fonts-noto-core fonts-cantarell fonts-dejavu-core libsecret-1-0 libopenconnect5 libgnutls30t64 gcc dpkg-dev xvfb xauth dbus-x11
           /usr/bin/python3 -m venv --system-site-packages .venv
           .venv/bin/python -m pip install -r requirements-dev.txt 'cryptography>=42'
       - name: Static analysis and formatting
@@ -30,3 +30,6 @@ jobs:
         run: |
           dbus-run-session -- xvfb-run -a .venv/bin/python tools/check_ui.py
           dbus-run-session -- xvfb-run -a .venv/bin/python tools/check_window_layout.py
+          for font in 'Noto Sans 10' 'Cantarell 11' 'DejaVu Sans 12'; do
+            ADALETVPN_TEST_FONT="$font" dbus-run-session -- xvfb-run -a .venv/bin/python tools/check_window_layout.py
+          done

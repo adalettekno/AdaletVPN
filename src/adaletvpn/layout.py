@@ -6,6 +6,8 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import GLib, Gtk, Pango
 
+from adaletvpn.connection_view import status_label_text
+from adaletvpn.core import State
 from adaletvpn.remember_preferences import read_remember
 from adaletvpn.vault_feedback import VaultFeedback
 from adaletvpn.vault_coordinator import VaultOperation
@@ -37,6 +39,8 @@ def power_button(label):
     button.power_circle = circle
     circle.add_css_class("power-circle")
     circle.set_size_request(66, 66)
+    circle.set_halign(Gtk.Align.CENTER)
+    circle.set_valign(Gtk.Align.CENTER)
     icon = Gtk.DrawingArea()
     icon.set_content_width(30)
     icon.set_content_height(30)
@@ -137,6 +141,61 @@ def install_titlebar(window, heading):
     window.set_titlebar(header)
 
 
+def status_label(text=""):
+    label = Gtk.Label(label=status_label_text(text), xalign=0.5, wrap=False,
+                      justify=Gtk.Justification.CENTER)
+    label.add_css_class("caption")
+    label.add_css_class("connection-status")
+    return label
+
+
+def status_marker():
+    indicator = Gtk.Label(label="●")
+    indicator.add_css_class("connection-status")
+    spinner = Gtk.Spinner()
+    marker = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
+    marker.set_interpolate_size(False)
+    marker.set_valign(Gtk.Align.CENTER)
+    marker.add_named(indicator, "dot")
+    marker.add_named(spinner, "spinner")
+    marker.set_visible_child_name("dot")
+    return marker, indicator, spinner
+
+
+def status_row(marker, label):
+    row = Gtk.Box(spacing=4)
+    row.set_halign(Gtk.Align.CENTER)
+    row.set_valign(Gtk.Align.CENTER)
+    row.append(marker)
+    row.append(label)
+    return row
+
+
+def build_status_badge(window):
+    # Keep the dot and spinner in the same allocation, regardless of which is shown.
+    window.status_symbol, window.status_indicator, window.status_spinner = status_marker()
+
+    # A homogeneous stack measures every child. Reserve room for all possible
+    # messages using the active GTK font, rather than changing the grid height
+    # when a one-line message becomes a two-line message (or vice versa).
+    messages = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
+    messages.set_interpolate_size(False)
+    window.status = status_label()
+    messages.add_named(status_row(window.status_symbol, window.status), "current")
+    for state in State:
+        marker, _, _ = status_marker()
+        messages.add_child(status_row(marker, status_label(state.value)))
+    if window.read_only:
+        marker, _, _ = status_marker()
+        messages.add_child(status_row(marker, status_label("9999 sertifika listelendi")))
+    messages.set_visible_child_name("current")
+
+    window.status_badge = Gtk.CenterBox()
+    window.status_badge.set_center_widget(messages)
+    window.status_badge.add_css_class("vpn-badge")
+    return window.status_badge
+
+
 def build(window):
     icon_root = Path(__file__).resolve().parents[2] / "data/app-icons"
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -182,6 +241,8 @@ def build(window):
         username_hint.set_margin_start(padding.left + prefix_width + 6)
 
     window.username.connect("changed", update_username_hint)
+    # Recalculate once the entry inherits the desktop's actual GTK font.
+    window.username.connect("map", update_username_hint)
     update_username_hint(window.username)
     username_focus = Gtk.EventControllerFocus()
     username_focus.connect("enter", lambda *_: window.username.set_position(-1)
@@ -225,9 +286,13 @@ def build(window):
         theme_properties.append("gtk-interface-color-scheme")
     theme_handlers = [settings.connect("notify::" + name, lambda *_: GLib.idle_add(window.update_header_icon_theme))
                       for name in theme_properties]
+    font_handlers = [settings.connect("notify::" + name,
+                                      lambda *_: GLib.idle_add(update_username_hint, window.username))
+                     for name in ("gtk-font-name", "gtk-xft-dpi")]
     window.connect("map", lambda *_: window.update_header_icon_theme())
     window.connect("map", lambda *_: GLib.idle_add(window.focus_initial_username))
-    window.connect("unrealize", lambda *_: [settings.disconnect(handler) for handler in theme_handlers])
+    window.connect("unrealize", lambda *_: [settings.disconnect(handler)
+                                            for handler in theme_handlers + font_handlers])
     window.certificates.connect("notify::selected", window.select_certificate)
     certificate_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     certificate_row.set_halign(Gtk.Align.FILL)
@@ -349,7 +414,7 @@ def build(window):
         field_heights.add_widget(widget)
     row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     row.set_valign(Gtk.Align.CENTER)
-    window.connection_actions = Gtk.Stack()
+    window.connection_actions = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
     window.connection_actions.set_size_request(100, -1)
     window.connect_button = power_button("Bağlan")
     window.connect_button.connect("clicked", window.connect_vpn)
@@ -359,19 +424,10 @@ def build(window):
     window.connection_actions.add_named(window.connect_button, "connect")
     window.connection_actions.add_named(window.stop_button, "stop")
     row.append(window.connection_actions)
-    window.status_indicator = Gtk.Label()
-    window.status_spinner = Gtk.Spinner()
-    normal_status = Gtk.Box(spacing=4)
-    normal_status.set_halign(Gtk.Align.CENTER)
-    normal_status.set_valign(Gtk.Align.CENTER)
-    normal_status.append(window.status_indicator)
-    normal_status.append(window.status_spinner)
-    status_badge = Gtk.CenterBox()
-    status_badge.set_center_widget(normal_status)
     window.status_display = Gtk.Stack()
     window.status_display.set_hhomogeneous(True)
     window.status_display.set_vhomogeneous(True)
-    window.status_display.add_named(status_badge, "normal")
+    window.status_display.add_named(build_status_badge(window), "normal")
     window.status_display.set_halign(Gtk.Align.FILL)
     window.status_display.set_valign(Gtk.Align.CENTER)
     window.status_display.set_size_request(140, 40)
@@ -381,11 +437,6 @@ def build(window):
     else:
         fields.attach(window.status_display, 2, 0, 1, 1)
     fields.attach(row, 2, 1, 1, 2)
-    window.status = Gtk.Label(xalign=0.5, wrap=True, justify=Gtk.Justification.CENTER)
-    window.status.set_wrap_mode(Pango.WrapMode.WORD)
-    window.status.set_max_width_chars(12)
-    window.status.add_css_class("caption")
-    normal_status.append(window.status)
     window.connection_warning = Gtk.MenuButton()
     window.connection_warning.add_css_class("flat")
     window.connection_warning.add_css_class("vpn-error")

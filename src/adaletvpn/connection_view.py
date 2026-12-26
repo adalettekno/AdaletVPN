@@ -5,6 +5,21 @@ from dataclasses import dataclass
 from adaletvpn.core import State
 
 
+_STATUS_LABELS = {
+    State.SCANNING.value: "Sertifikalar\ntaranıyor",
+    State.CHECKING_SERVER.value: "Sunucu kontrol\nediliyor",
+    State.AUTHENTICATING.value: "Kimlik\ndoğrulanıyor",
+    State.DISCONNECTING.value: "Bağlantı\nkesiliyor",
+}
+
+
+def status_label_text(message: str) -> str:
+    """Fit the compact status badge without font-dependent word wrapping."""
+    if message.endswith(" sertifika listelendi"):
+        return message.replace(" listelendi", "\nlistelendi")
+    return _STATUS_LABELS.get(message, message)
+
+
 @dataclass(frozen=True)
 class ConnectionView:
     editable: bool

@@ -33,8 +33,7 @@ def build(version=None):
         app.mkdir(parents=True)
         shutil.copytree(ROOT / 'src/adaletvpn', app / 'src/adaletvpn',
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for name in ('fonts', 'app-icons'):
-            shutil.copytree(ROOT / 'data' / name, app / 'data' / name)
+        shutil.copytree(ROOT / 'data/app-icons', app / 'data/app-icons')
         service = (ROOT / 'packaging/nm-adaletvpn-service').read_text().replace(
             '/usr/local/libexec/adaletvpn', '/usr/lib/adaletvpn')
         (app / 'nm-adaletvpn-service').write_text(service)
@@ -69,7 +68,7 @@ def build(version=None):
             'Maintainer: Adalet Tekno\nHomepage: https://www.adalettekno.com/\nSection: net\nPriority: optional\n'
             f'Installed-Size: {(size + 1023) // 1024}\n'
             'Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, python3-pil, '
-            'gir1.2-gtk-4.0, python3-cryptography (>= 42), libfontconfig1, '
+            'gir1.2-gtk-4.0, python3-cryptography (>= 42), '
             'network-manager, network-manager-openconnect, openconnect, libopenconnect5, '
             'gnutls-bin, libgnutls30t64 | libgnutls30, libc6 (>= 2.34), libsecret-1-0\n'
             'Recommends: gnome-keyring | kwallet6 | kwalletmanager, pcscd, libccid\n'

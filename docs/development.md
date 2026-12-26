@@ -2,6 +2,8 @@
 
 Python 3.10+ ve GTK 4 gerekir. Üretim bağımlılıkları `tools/build_deb.py` içinde tanımlıdır. CI, Ubuntu 24.04 sistem Python/GTK paketlerini kullanır; gerçek VPN, e-imza veya parola kasasına erişmez.
 
+Arayüz GTK'nın masaüstü temasından aldığı yazı tipi ve boyutunu kullanır. Özel bir font dosyası paketlenmez veya yüklenmez. Font ailesi sistemde zorunlu tutulmaz; Türkçe karakterler ve farklı ölçekler sistem fontlarıyla sınanır. CI yerleşim kontrolünü sistem varsayılanına ek olarak Noto Sans 10, Cantarell 11 ve DejaVu Sans 12 ile çalıştırır. Bağlantı durumu alanı bütün durum metinleri için önceden yer ayırır; durum değişirken form alanlarının ve bağlantı düğmesinin konumları sabit kalmalıdır.
+
 Sistem GI paketlerini gören bir geliştirme ortamı:
 
 ```sh

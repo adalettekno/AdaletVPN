@@ -72,6 +72,5 @@ def local_checks() -> tuple[tuple[str, bool], ...]:
         ("AdaletVPN tünel hizmeti ve dosya izinleri", isolated_service_installed()),
         ("OpenConnect kütüphanesi", find_library("openconnect") is not None),
         ("GnuTLS kütüphanesi", find_library("gnutls") is not None),
-        ("Fontconfig kütüphanesi", find_library("fontconfig") is not None),
         ("İsteğe bağlı şifre hatırlama için libsecret", find_library("secret-1") is not None),
     )

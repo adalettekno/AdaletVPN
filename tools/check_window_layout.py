@@ -1,4 +1,4 @@
-"""GTK checks for stable certificate geometry, title controls and About."""
+"""GTK checks for stable certificate/connection geometry, title controls and About."""
 
 import asyncio
 import os
@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from adaletvpn.ui import GLib, Gtk, MainWindow
 from adaletvpn import __version__
+from adaletvpn.core import State
 from check_ui import Provider, Client, Vault
 
 
@@ -26,8 +27,21 @@ def main():
     baseline = None
     phase = 0
     ticks = 0
+    statuses = (
+        State.DISCONNECTED,
+        State.SCANNING,
+        State.CHECKING_SERVER,
+        State.AUTHENTICATING,
+        State.CONNECTING,
+        State.CONNECTED,
+        State.UNKNOWN,
+        State.DISCONNECTING,
+        State.ERROR,
+        State.DISCONNECTED,
+    )
 
     def geometry():
+        assert window.status.get_layout().get_line_count() <= 2
         valid, rect = window.certificates.compute_bounds(window)
         assert valid
         values = [
@@ -40,6 +54,20 @@ def main():
         ]
         for widget in (window.details, window.scan_warning, window.certificate_info, window.scan_button):
             valid, slot = widget.get_parent().compute_bounds(window)
+            assert valid
+            values.extend((slot.get_x(), slot.get_y(), slot.get_width(), slot.get_height()))
+        for widget in (
+            window.username,
+            window.password,
+            window.pin,
+            window.forget_button,
+            window.remember,
+            window.remember_pin,
+            window.status_display,
+            window.connection_actions,
+            window.connection_actions.get_visible_child().power_circle,
+        ):
+            valid, slot = widget.compute_bounds(window)
             assert valid
             values.extend((slot.get_x(), slot.get_y(), slot.get_width(), slot.get_height()))
         return tuple(values)
@@ -55,6 +83,9 @@ def main():
 
     def activate(application):
         nonlocal window
+        font = os.environ.get("ADALETVPN_TEST_FONT")
+        if font:
+            Gtk.Settings.get_default().set_property("gtk-font-name", font)
         with patch("adaletvpn.ui.CredentialVault", return_value=Vault()):
             window = MainWindow(application, SlowProvider(), Client())
         window.present()
@@ -127,6 +158,24 @@ def main():
             elif phase == 4:
                 assert geometry() == baseline, (baseline, geometry())
                 capture(window, "missing")
+            elif 5 <= phase < 5 + len(statuses):
+                assert geometry() == baseline, (phase, baseline, geometry())
+                state = statuses[phase - 5]
+                window.controller.state = state
+                window.controller._busy = state in (
+                    State.SCANNING,
+                    State.CHECKING_SERVER,
+                    State.AUTHENTICATING,
+                    State.CONNECTING,
+                    State.DISCONNECTING,
+                )
+                window.refresh()
+                if state == State.ERROR:
+                    window.status_display.set_visible_child_name("error")
+                else:
+                    window.status_display.set_visible_child_name("normal")
+            elif phase == 5 + len(statuses):
+                assert geometry() == baseline, (baseline, geometry())
                 window.close()
                 return False
             phase += 1
@@ -141,8 +190,11 @@ def main():
         app.run([])
     if failures:
         raise failures[0]
-    assert phase == 4
-    print("GTK: stable geometry before/after scan, long/missing certificates and About OK")
+    assert phase == 5 + len(statuses)
+    print(
+        "GTK: stable certificate and form geometry, connection states and About OK; font:",
+        os.environ.get("ADALETVPN_TEST_FONT", "system default"),
+    )
 
 
 if __name__ == "__main__":

@@ -59,7 +59,7 @@ class StatusTests(unittest.IsolatedAsyncioTestCase):
         window.task = None
         window.closing = window.cancelling = window.read_only = False
         window.managed_connection = True
-        for name in ("status", "status_indicator", "status_spinner", "connection_actions", "details", "username", "pin", "password", "certificates",
+        for name in ("status", "status_indicator", "status_spinner", "status_symbol", "status_badge", "connection_actions", "details", "username", "pin", "password", "certificates",
                      "scan_button", "connect_button", "stop_button", "remember", "remember_pin", "certificate_info", "forget_button"):
             setattr(window, name, Mock())
         for field in (window.username, window.pin, window.password):
