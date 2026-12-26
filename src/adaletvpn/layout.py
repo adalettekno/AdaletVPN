@@ -33,7 +33,9 @@ def power_button(label):
     content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
 
     content.set_can_target(False)
-    content.set_halign(Gtk.Align.CENTER)
+    # Center the circle in the entire button allocation, not in a box whose
+    # natural width can change by a pixel when Bağlan/İptal/Kes is displayed.
+    content.set_halign(Gtk.Align.FILL)
     content.set_valign(Gtk.Align.CENTER)
     circle = Gtk.Overlay()
     button.power_circle = circle
