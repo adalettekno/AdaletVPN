@@ -1,0 +1,56 @@
+[
+  {
+    "name": "mingw-w64-x86_64-7zip",
+    "version": "26.05-1",
+    "file": "mingw-w64-x86_64-7zip-26.05-1-any.pkg.tar.zst",
+    "sha256": "5d14aeb64d25d974af90fd392b0d2a2dd4b05f3d92a445573bf803d59951414f",
+    "source": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-7zip-26.05-1-any.pkg.tar.zst"
+  },
+  {
+    "name": "mingw-w64-x86_64-cc-libs",
+    "version": "16.2.0-6",
+    "file": "mingw-w64-x86_64-cc-libs-16.2.0-6-any.pkg.tar.zst",
+    "sha256": "0128c6f7fc227e5862351e970e52d42370c72c896db87b8413c2699c6337a13a",
+    "source": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-cc-libs-16.2.0-6-any.pkg.tar.zst"
+  },
+  {
+    "name": "mingw-w64-x86_64-libgcc",
+    "version": "16.2.0-6",
+    "file": "mingw-w64-x86_64-libgcc-16.2.0-6-any.pkg.tar.zst",
+    "sha256": "e0815432c4225892b0eef57055fe507fa0b9a036436f046605f6629696bd1b88",
+    "source": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libgcc-16.2.0-6-any.pkg.tar.zst"
+  },
+  {
+    "name": "mingw-w64-x86_64-libstdc++",
+    "version": "16.2.0-6",
+    "file": "mingw-w64-x86_64-libstdc++-16.2.0-6-any.pkg.tar.zst",
+    "sha256": "924b47e8c3e20b6448e29d3333acc638a4f4783c1c45230e09673532f9c4f198",
+    "source": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libstdc++-16.2.0-6-any.pkg.tar.zst"
+  },
+  {
+    "name": "mingw-w64-x86_64-libwinpthread",
+    "version": "14.0.0.r569.g34eeafb7d-1",
+    "file": "mingw-w64-x86_64-libwinpthread-14.0.0.r569.g34eeafb7d-1-any.pkg.tar.zst",
+    "sha256": "7774d48f1b2727f54c8148e5994a4a8e464dfa2dd5a177e630ebfd522dcbe2c0",
+    "source": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libwinpthread-14.0.0.r569.g34eeafb7d-1-any.pkg.tar.zst"
+  },
+  {
+    "name": "mingw-w64-x86_64-tzdata",
+    "version": "2026e-1",
+    "file": "mingw-w64-x86_64-tzdata-2026e-1-any.pkg.tar.zst",
+    "sha256": "6d28805f8fb6517011cc309aa452111565afa1bc9188ad784cb5f62df98f0988",
+    "source": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-tzdata-2026e-1-any.pkg.tar.zst"
+  },
+  {
+    "name": "OpenConnect",
+    "version": "9.21",
+    "source": "https://gitlab.com/openconnect/openconnect/-/jobs/artifacts/v9.21/raw/openconnect-installer-MinGW64-GnuTLS.exe?job=persist-windows-builds-for-tagged-releases",
+    "sha256": "6EE9E8EB9BC59EF70BB0717DF7F99703F8A2CCD11D8E45D58A61F9A2E6EF7D00"
+  },
+  {
+    "name": "Wintun",
+    "version": "0.14.1",
+    "source": "https://www.wintun.net/builds/wintun-0.14.1.zip",
+    "sha256": "07C256185D6EE3652E09FA55C0B673E2624B565E02C4B9091C79CA7D2F24EF51"
+  }
+]

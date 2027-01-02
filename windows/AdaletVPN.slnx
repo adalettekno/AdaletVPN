@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/AdaletVPN.Core/AdaletVPN.Core.csproj" />
+  <Project Path="src/AdaletVPN.Worker/AdaletVPN.Worker.csproj" />
+  <Project Path="src/AdaletVPN.Desktop/AdaletVPN.Desktop.csproj" />
+  <Project Path="tests/AdaletVPN.Checks/AdaletVPN.Checks.csproj" />
+</Solution>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/AdaletVPN.Core/AdaletVPN.Core.csproj" />
+    <ProjectReference Include="../../src/AdaletVPN.Worker/AdaletVPN.Worker.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CopyIntegrationWorker" AfterTargets="Build">
+    <ItemGroup>
+      <WorkerFiles Include="../../src/AdaletVPN.Worker/bin/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/AdaletVPN.Worker.*;../../src/AdaletVPN.Worker/bin/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/Pkcs11Interop.dll" />
+      <NativeFiles Include="../../native/win-x64/**/*" Exclude="../../native/win-x64/README.md" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WorkerFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(NativeFiles)" DestinationFiles="@(NativeFiles->'$(OutDir)native/win-x64/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

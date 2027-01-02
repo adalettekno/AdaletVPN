@@ -34,3 +34,13 @@ dist/
 *.pfx
 .idea/
 .vscode/
+
+# Windows / .NET
+.tools/
+**/bin/
+**/obj/
+.vs/
+windows/artifacts/
+windows/native/win-x64/*
+!windows/native/win-x64/README.md
+!windows/native/win-x64/sources.json

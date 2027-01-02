@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../AdaletVPN.Core/AdaletVPN.Core.csproj" /></ItemGroup>
+  <ItemGroup><PackageReference Include="Pkcs11Interop" Version="5.3.0" /></ItemGroup>
+</Project>

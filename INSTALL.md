@@ -1,5 +1,11 @@
 # Kurulum
 
+## Windows
+
+Windows 10/11 x64 için AdaletVPN'in 0.3.3 kaynak kodu [windows/](windows/) klasöründedir. Kurulum paketi hazırlandığında [Releases](https://github.com/adalettekno/AdaletVPN/releases) üzerinden edinilebilir. AKİS 64 bit kart sürücüsü ayrıca kurulmuş olmalıdır. VPN bağlantısını kesip uygulamayı kapattıktan sonra Windows Ayarları > Uygulamalar üzerinden kaldırılabilir. Kurulum paketi üretimi: [Windows rehberi](windows/README.md).
+
+## Linux
+
 `adaletvpn_1.1.2_amd64.deb` dosyasını yazılım kurucusuyla açın. Kurucu açmazsa, dosyanın bulunduğu dizinde:
 
 ```sh

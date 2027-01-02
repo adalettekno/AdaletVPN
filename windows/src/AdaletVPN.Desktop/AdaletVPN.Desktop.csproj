@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>../../data/app-icons/adaletvpn.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>AdaletVPN</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AdaletVPN.Core/AdaletVPN.Core.csproj" />
+    <ProjectReference Include="../AdaletVPN.Worker/AdaletVPN.Worker.csproj" ReferenceOutputAssembly="false" />
+    <Content Include="../../data/app-icons/adaletvpn.ico" Link="adaletvpn.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../native/win-x64/**/*" Exclude="../../native/win-x64/README.md" Link="native/win-x64/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../native/win-x64/wintun.dll" Condition="Exists('../../native/win-x64/wintun.dll')" Link="wintun.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CopyWorker" AfterTargets="Build">
+    <ItemGroup><WorkerFiles Include="../AdaletVPN.Worker/bin/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/AdaletVPN.Worker.*;../AdaletVPN.Worker/bin/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/Pkcs11Interop.dll" /></ItemGroup>
+    <Copy SourceFiles="@(WorkerFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
