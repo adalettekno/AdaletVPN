@@ -30,3 +30,5 @@ Kaynak kodu ve lisans erişimi:
 Bu klasörün varlığı gerçek kart, PIN, UYAP veya ağ temizliği testlerinin geçtiği
 anlamına gelmez. Genel dağıtım öncesinde tüm bağımlılıkların lisans metinleri,
 karşılık gelen kaynak kodu erişimi ve uygulama/kurucu imzalama tamamlanmalıdır.
+
+Dağıtıma eklenecek lisans metinleri ve doğrulama durumu: [third-party/NOTICE.md](../../third-party/NOTICE.md), [SOURCE-PROVENANCE.md](../../third-party/SOURCE-PROVENANCE.md).

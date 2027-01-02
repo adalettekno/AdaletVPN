@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [switch]$FrameworkDependent,
     [switch]$SkipChecks,
@@ -42,6 +42,11 @@ try {
         Copy-Item -LiteralPath (Join-Path $interopSource $notice) -Destination $interopNotices -Force
     }
     Copy-Item -LiteralPath (Join-Path $projectRoot 'README.md') -Destination (Join-Path $output 'README-Windows.md') -Force
+    $noticeDir = Join-Path $projectRoot 'third-party'
+    $noticeOutput = Join-Path $output 'third-party'
+    if (!(Test-Path -LiteralPath (Join-Path $noticeDir 'NOTICE.md'))) { throw 'Missing third-party distribution notices.' }
+    New-Item -ItemType Directory -Path $noticeOutput -Force | Out-Null
+    Get-ChildItem -LiteralPath $noticeDir -File | Copy-Item -Destination $noticeOutput -Force
     Write-Host "Uygulama: $(Join-Path $output 'AdaletVPN.exe')"
     if (!$SkipArchive) {
         $archive = Join-Path (Join-Path $projectRoot 'artifacts') ($OutputName + '-Windows-x64.zip')

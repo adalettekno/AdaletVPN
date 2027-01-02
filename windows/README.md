@@ -157,3 +157,7 @@ sağlayıcısının ayrı PIN penceresi açtığını bildirdi. 0.2.0'ın doğru
 PIN/imzalama akışının gerçek UYAP denemesi kullanıcı tarafından yapılmalıdır.
 
 Inno Setup 6 gereklidir. Kurulum dosyası "artifacts/AdaletVPN-0.3.3-Kurulum.exe" olarak üretilir; "-Compiler" ile ISCC.exe yolu belirtilebilir.
+
+## Üçüncü taraf lisansları
+
+Lisans metinleri ve kaynak erişim bilgileri [third-party/NOTICE.md](third-party/NOTICE.md) dosyasındadır. Kurucu bunları uygulama dizinindeki `third-party` klasörüne ekler. [Kaynak eşleştirme kaydı](third-party/SOURCE-PROVENANCE.md) doğrulanan ve henüz doğrulanmayan paketleri ayrı gösterir.

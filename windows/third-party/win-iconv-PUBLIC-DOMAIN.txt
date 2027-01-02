@@ -1,0 +1,10 @@
+Win-iconv (win-iconv/win-iconv), v0.0.8
+Source notice from win_iconv.c:
+
+/*
+ * iconv implementation using Win32 API to convert.
+ *
+ * This file is placed in the public domain.
+ */
+
+https://github.com/win-iconv/win-iconv/blob/v0.0.8/win_iconv.c
